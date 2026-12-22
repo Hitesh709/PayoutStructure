@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finance Loan | Referral & Payout Calculator</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#10284a;background:#f3f7fc}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1220px;margin:auto;padding:28px 18px 60px}.hero{background:linear-gradient(120deg,#073b70,#087e9d);color:#fff;padding:30px;border-radius:22px;box-shadow:0 14px 35px #12385b20}.hero h1{margin:0 0 8px;font-size:clamp(24px,4vw,38px)}.muted{color:#66809c}.hero p{margin:0;color:#dceefa}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}.card,.panel{background:#fff;border:1px solid #e1eaf3;border-radius:16px;padding:18px;box-shadow:0 5px 18px #173b5c0a}.metric small{color:#68809a;font-weight:700}.metric strong{display:block;font-size:30px;margin-top:7px;color:#07528b}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.panel h2{font-size:20px;margin:0 0 15px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}label{display:block;font-size:13px;font-weight:700;color:#47617d}input{width:100%;margin-top:6px;padding:11px 12px;border:1px solid #cfdae6;border-radius:9px;font:inherit;color:#10284a}input:focus{outline:2px solid #78c7dc;border-color:#268eae}.flow{display:flex;flex-direction:column;align-items:center;gap:9px}.node{width:min(100%,510px);padding:13px 16px;text-align:center;border-radius:12px;background:#e8f5ff;border:1px solid #9dcbed;font-weight:750}.node.top{background:#073e71;color:#fff;border:0}.node.last{background:#dbfbf2;border-color:#8ddbc9}.arrow{color:#1583a4;font-size:23px;line-height:1}.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.chip{background:#f0f6fb;border:1px solid #d9e6f2;padding:7px 10px;border-radius:9px;font-size:13px}.table{width:100%;border-collapse:collapse;margin-top:12px}.table td,.table th{padding:11px 9px;text-align:right;border-bottom:1px solid #e8eef5}.table td:first-child,.table th:first-child{text-align:left}.table th{font-size:12px;color:#66809a}.total{font-size:22px;color:#08795f;font-weight:800}.note{font-size:12px;line-height:1.5;color:#72869c}.btn{margin-top:12px;background:#087c9e;color:white;border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}.btn:hover{background:#075e7b}@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:480px){.fields{grid-template-columns:1fr}.wrap{padding:16px 12px 40px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><h1>Finance Loan Referral Network</h1><p>Loan disbursement structure, referral growth and configurable payout calculator</p></header>
+<section class="grid">
+<div class="card metric"><small>Potential Customers</small><strong id="customers">5,700</strong></div>
+<div class="card metric"><small>Total Loan Disbursement</small><strong id="disbursement">₹0</strong></div>
+<div class="card metric"><small>Total Payout</small><strong id="payout">₹0</strong></div>
+<div class="card metric"><small>Net After Payout</small><strong id="net">₹0</strong></div>
+</section>
+<section class="layout">
+<div class="panel"><h2>Network assumptions</h2><div class="fields">
+<label>Number of Franchisees<input id="franchisees" type="number" min="1" value="1"></label>
+<label>DSAs per Franchisee<input id="dsas" type="number" min="0" value="10"></label>
+<label>Customers per DSA<input id="baseCustomers" type="number" min="0" value="10"></label>
+<label>Referrals per customer (Level 1)<input id="ref1" type="number" min="0" value="7"></label>
+<label>Referrals per person (Level 2)<input id="ref2" type="number" min="0" value="7"></label>
+<label>Average loan amount (₹)<input id="loan" type="number" min="0" step="1000" value="100000"></label>
+</div><button class="btn" id="reset">Reset minimum example</button><p class="note">This is a scenario calculator, not a promise of customer acquisition or loan approval. Referral levels count only the two levels configured here.</p></div>
+<div class="panel"><h2>Referral network chart</h2><div class="flow">
+<div class="node top"><span id="fCount">1</span> Franchisee / Payout Hub</div><div class="arrow">↓</div>
+<div class="chips" id="dsaChips"></div><div class="arrow">↓</div>
+<div class="node"><span id="baseTotal">100</span> Initial customers · <span id="perDsa">10</span> per DSA</div><div class="arrow">↓</div>
+<div class="node"><span id="level1">700</span> Level 1 referrals · × <span id="r1Label">7</span></div><div class="arrow">↓</div>
+<div class="node last"><span id="level2">4,900</span> Level 2 referrals · × <span id="r2Label">7</span></div>
+</div><p class="note">Counts are theoretical minimum scenario totals based on the values entered.</p></div>
+</section>
+<section class="panel" style="margin-top:18px"><h2>Loan & payout assumptions</h2><div class="fields">
+<label>Franchisee payout (% of disbursement)<input id="franchisePct" type="number" min="0" step=".1" value="0"></label>
+<label>DSA payout (% of disbursement)<input id="dsaPct" type="number" min="0" step=".1" value="0"></label>
+<label>Customer referral payout per successful loan (₹)<input id="refPayout" type="number" min="0" value="0"></label>
+<label>Other / operational cost (₹)<input id="otherCost" type="number" min="0" value="0"></label>
+</div>
+<table class="table"><thead><tr><th>Level</th><th>People</th><th>Loan volume</th><th>Payout estimate</th></tr></thead><tbody>
+<tr><td>Initial customers</td><td id="tBase">100</td><td id="vBase">₹0</td><td id="pBase">₹0</td></tr>
+<tr><td>Level 1 referrals</td><td id="tL1">700</td><td id="vL1">₹0</td><td id="pL1">₹0</td></tr>
+<tr><td>Level 2 referrals</td><td id="tL2">4,900</td><td id="vL2">₹0</td><td id="pL2">₹0</td></tr>
+</tbody></table><p class="total" id="grandTotal">Total network: 5,700 potential customers</p>
+<p class="note">Payout fields default to zero until your approved commercial payout policy is entered. The model assumes every counted person takes one loan; actual eligible, approved and disbursed loans may be lower. Verify the structure against applicable NBFC/partner policies and law before use.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),ids=['franchisees','dsas','baseCustomers','ref1','ref2','loan','franchisePct','dsaPct','refPayout','otherCost'];
+const num=id=>Math.max(0,Number($(id).value)||0),fmt=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(n),money=n=>'₹'+fmt(n);
+function calc(){
+ const f=num('franchisees'),d=f*num('dsas'),base=d*num('baseCustomers'),l1=base*num('ref1'),l2=l1*num('ref2'),total=base+l1+l2,loan=num('loan'),volume=total*loan;
+ const fp=num('franchisePct')/100,dp=num('dsaPct')/100,rp=num('refPayout');
+ const franchisePay=volume*fp,dsaPay=volume*dp,refPay=total*rp,payout=franchisePay+dsaPay+refPay+num('otherCost'),net=volume-payout;
+ $('customers').textContent=fmt(total);$('disbursement').textContent=money(volume);$('payout').textContent=money(payout);$('net').textContent=money(net);
+ $('fCount').textContent=fmt(f);$('baseTotal').textContent=fmt(base);$('perDsa').textContent=fmt(num('baseCustomers'));$('level1').textContent=fmt(l1);$('level2').textContent=fmt(l2);$('r1Label').textContent=fmt(num('ref1'));$('r2Label').textContent=fmt(num('ref2'));
+ $('dsaChips').innerHTML=Array.from({length:Math.min(d,20)},(_,i)=>'<span class="chip">DSA '+(i+1)+'</span>').join('')+(d>20?'<span class="chip">+'+fmt(d-20)+' more</span>':'');
+ [['tBase',base],['tL1',l1],['tL2',l2],['vBase',base*loan],['vL1',l1*loan],['vL2',l2*loan]].forEach(([id,v])=>$(id).textContent=typeof v==='number'&&id[0]==='v'?money(v):fmt(v));
+ $('pBase').textContent=money(base*loan*(fp+dp)+base*rp);$('pL1').textContent=money(l1*loan*(fp+dp)+l1*rp);$('pL2').textContent=money(l2*loan*(fp+dp)+l2*rp);
+ $('grandTotal').textContent='Total network: '+fmt(total)+' potential customers · '+money(volume)+' theoretical disbursement';
+}
+ids.forEach(id=>$(id).addEventListener('input',calc));
+$('reset').addEventListener('click',()=>{Object.entries({franchisees:1,dsas:10,baseCustomers:10,ref1:7,ref2:7,loan:100000,franchisePct:0,dsaPct:0,refPayout:0,otherCost:0}).forEach(([k,v])=>$(k).value=v);calc()});
+calc();
+</script></body></html>
