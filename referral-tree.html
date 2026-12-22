@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finance Loan — Full Referral Tree Poster</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4fa;color:#12345a;font-family:Arial,Helvetica,sans-serif}.toolbar{position:sticky;top:0;z-index:5;background:#073d70;color:white;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.toolbar h1{font-size:20px;margin:0 auto 0 0}.toolbar button{border:0;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer}.toolbar .primary{background:#16b6bd;color:#052f53}.toolbar .secondary{background:white;color:#073d70}.summary{padding:16px 20px;background:#fff;border-bottom:1px solid #d7e4f0;line-height:1.55}.poster-wrap{overflow:auto;padding:20px}.poster{background:#fff;box-shadow:0 5px 25px #23415b20;min-width:3200px}.poster svg{display:block;width:100%;height:auto}.hint{font-size:13px;color:#58728e}@media print{body{background:white}.toolbar,.summary .hint{display:none}.summary{padding:0 0 10px}.poster-wrap{padding:0;overflow:visible}.poster{box-shadow:none;min-width:0;width:100%}@page{size:A0 landscape;margin:8mm}}
+</style></head><body>
+<div class="toolbar"><h1>Finance Loan — Full Referral Tree Poster</h1><button class="primary" onclick="downloadSVG()">Download scalable SVG</button><button class="secondary" onclick="window.print()">Print / Save PDF</button><button class="secondary" onclick="location.href='index.html'">Back to Calculator</button></div>
+<div class="summary"><b>Hierarchy:</b> Franchisee → 10 DSAs → each DSA has 10 direct customers → each customer refers 7 customers → each of those 7 refers another 7 customers.<br>
+<b>Totals:</b> 10 DSA · 100 Level-1 customers · 700 Level-2 customers · 4,900 Level-3 customers · <b>5,700 referral-chain customers overall</b> (excluding Franchisee and DSA nodes).<br><span class="hint">Large-format poster with every customer represented as a node. Use Download SVG for zooming without blur or Print / Save PDF for large-format output. The full tree is intentionally wide and dense.</span></div>
+<div class="poster-wrap"><div class="poster"><svg id="tree" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 3000" role="img" aria-label="Full 10 DSA referral tree with 100, 700 and 4900 customer nodes"></svg></div></div>
+<script>
+const svg=document.getElementById('tree'),NS='http://www.w3.org/2000/svg',W=10000,H=3000,cols=10,colW=1000;
+function el(tag,attrs,text){let n=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;svg.appendChild(n);return n}
+function rect(x,y,w,h,fill,stroke='#9bc8e8',rx=18){el('rect',{x,y,width:w,height:h,rx,fill,stroke,'stroke-width':3})}
+function txt(x,y,t,size=30,fill='#103a67',weight='700',anchor='middle'){el('text',{x,y,'font-size':size,fill,'font-weight':weight,'text-anchor':anchor,'font-family':'Arial, sans-serif'},t)}
+function line(x1,y1,x2,y2,color='#426c97',sw=2){el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':sw})}
+rect(30,25,9940,170,'#073d70','#073d70',35);txt(5000,95,'FINANCE LOAN DISBURSEMENT — COMPLETE CUSTOMER REFERRAL TREE',78,'white');txt(5000,155,'Franchisee / Payout Hub → 10 DSAs → 10 customers each → 7 referrals each → another 7 referrals each',35,'#d8f3ff');
+rect(4300,230,1400,140,'#0b6594','#0b6594',25);txt(5000,320,'1 FRANCHISEE / PAYOUT HUB',42,'white');
+for(let d=0;d<10;d++){let x=30+d*colW;rect(x+12,410,976,235,'#e3f3ff','#2992ca',25);txt(x+500,475,'DSA '+(d+1),42);txt(x+500,535,'10 direct customers',29);txt(x+500,590,'570 referral-chain customers',25,'#126d9b');line(5000,370,x+500,410,'#0b6594',4);
+ // level 1 ten distinct customer nodes
+ txt(x+500,710,'LEVEL 1 — DSA CUSTOMERS (10)',28,'#126d9b');
+ let cW=82,cGap=13,start=x+55;
+ for(let c=0;c<10;c++){let cx=start+c*(cW+cGap);rect(cx,755,cW,100,'#cceaff','#2588bd',12);txt(cx+cW/2,815,'C'+(c+1),24);line(cx+cW/2,645,cx+cW/2,755,'#6094bd',2)}
+ // level2 70 child customer nodes
+ txt(x+500,930,'LEVEL 2 — EACH CUSTOMER REFERS 7 (70)',25,'#16803b');
+ let l2w=12,l2gap=1.7,l2start=x+40;
+ for(let j=0;j<70;j++){let xx=l2start+j*(l2w+l2gap);rect(xx,965,l2w,72,'#c9f7d1','#32a852',3);let parent=Math.floor(j/7),px=start+parent*(cW+cGap)+cW/2;line(px,855,xx+l2w/2,965,'#83b990',1)}
+ // level3 490 further customer nodes arranged seven per level2 node
+ txt(x+500,1120,'LEVEL 3 — EACH OF THOSE 7 REFERS 7 MORE (490)',23,'#6933a4');
+ let l3w=1.65,l3gap=.25,l3start=x+35;
+ for(let k=0;k<490;k++){let xx=l3start+k*(l3w+l3gap);rect(xx,1155,l3w,90,'#e5d6ff','#8a5ac4',.6);let parent=Math.floor(k/7),px=l2start+parent*(l2w+l2gap)+l2w/2;line(px,1037,xx+l3w/2,1155,'#b2a0cf',.45)}
+ rect(x+25,1300,950,140,'#fff0b8','#e5b02e',20);txt(x+500,1355,'TOTAL PER DSA',30,'#654500');txt(x+500,1410,'10 + 70 + 490 = 570',38,'#654500');
+}
+rect(150,1510,9700,180,'#073d70','#073d70',35);txt(5000,1585,'NETWORK TOTAL — 10 DSAs × 570 CUSTOMERS EACH',48,'white');txt(5000,1650,'100 Level 1 + 700 Level 2 + 4,900 Level 3 = 5,700 CUSTOMERS',40,'#ffdf37');
+rect(200,1750,9600,180,'#f2f8fd','#9bbbd5',22);txt(5000,1820,'REFERRAL CHAIN SUMMARY',40);txt(5000,1880,'Franchisee: 1  |  DSA: 10  |  Initial customers: 100  |  Referral-1: 700  |  Referral-2: 4,900  |  Total: 5,700',32);
+txt(5000,2010,'Node labels: C = direct customer • Each Level-1 customer branches to 7 Level-2 customers • Each Level-2 customer branches to 7 Level-3 customers',24,'#4e6985','500');
+txt(5000,2080,'Illustrative referral network only. Actual loan approvals, disbursements, customer participation and payout eligibility are not guaranteed.',22,'#4e6985','500');
+function downloadSVG(){let copy=svg.cloneNode(true);copy.setAttribute('xmlns',NS);let blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='finance-loan-full-referral-tree-poster.svg';a.click();URL.revokeObjectURL(url)}
+</script></body></html>
