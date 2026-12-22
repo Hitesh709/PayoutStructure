@@ -2,7 +2,7 @@
 import { useState } from 'react';
 const seed=[{id:'c0',name:'PayoutStructure Company',code:'COMPANY',role:'company',parent:null,volume:0,payout:0}];
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
-const addable={company:['franchisee'],franchisee:['dsa','customer'],dsa:['customer'],customer:['customer']};
+const addable={company:['franchisee'],franchisee:['dsa'],dsa:['customer'],customer:['customer']};
 const label={franchisee:'Franchisee',dsa:'DSA',customer:'Customer'};
 const prefix={franchisee:'FR',dsa:'DSA',customer:'CUS'};
 export default function Home(){
