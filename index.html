@@ -37,7 +37,7 @@
 <label>DSA payout (% of disbursement)<input id="dsaPct" type="number" min="0" step=".1" value="0"></label>
 <label>Customer referral payout per successful loan (₹)<input id="refPayout" type="number" min="0" value="0"></label>
 <label>Other / operational cost (₹)<input id="otherCost" type="number" min="0" value="0"></label>
-</div>
+</div><h3>5-Level Payout Rates (editable %)</h3><p class="note">Excel schedule defaults: DSA and Franchisee payout by customer referral depth. Calculator scenario currently models 2 referral levels.</p><div class="rate-grid" id="dsaRates"></div><div class="rate-grid" id="frRates"></div><label style="max-width:260px">Customer referral payout (% of downline loan)<input id="customerPct" type="number" min="0" step=".01" value=".5"></label><div class="payout-summary"><div class="card"><small>Customer Referral Payout</small><strong id="customerTotal">₹0</strong></div><div class="card"><small>DSA Payout</small><strong id="dsaTotal">₹0</strong></div><div class="card"><small>Franchisee Payout</small><strong id="frTotal">₹0</strong></div></div><div class="payout-breakdown"><h3>Detailed payout by tier</h3><table class="table"><thead><tr><th>Tier</th><th>Loan Volume</th><th>Customer Payout</th><th>DSA Payout</th><th>Franchisee Payout</th><th>Total</th></tr></thead><tbody id="tierPayoutRows"></tbody></table></div>
 <table class="table"><thead><tr><th>Level</th><th>People</th><th>Loan volume</th><th>Payout estimate</th></tr></thead><tbody>
 <tr><td>Initial customers</td><td id="tBase">100</td><td id="vBase">₹0</td><td id="pBase">₹0</td></tr>
 <tr><td>Level 1 referrals</td><td id="tL1">700</td><td id="vL1">₹0</td><td id="pL1">₹0</td></tr>
@@ -47,7 +47,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id),ids=['franchisees','dsas','baseCustomers','ref1','ref2','loan','franchisePct','dsaPct','refPayout','otherCost'];
-const num=id=>Math.max(0,Number($(id).value)||0),fmt=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(n),money=n=>'₹'+fmt(n);
+const dsaRates=[1.25,1,.75,.5,.25],frRates=[1.25,1,.75,.5,.25];function renderRateInputs(){[['dsaRates',dsaRates,'DSA'],['frRates',frRates,'Franchisee']].forEach(([host,rates,name])=>{const el=$(host);el.innerHTML='';rates.forEach((rate,i)=>{const l=document.createElement('label');l.textContent=name+' · Referral depth '+(i+1)+' (%)';const inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='.01';inp.value=rate;inp.addEventListener('input',()=>{rates[i]=Math.max(0,Number(inp.value)||0);calc()});l.append(inp);el.append(l)})});}\nconst num=id=>Math.max(0,Number($(id).value)||0),fmt=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(n),money=n=>'₹'+fmt(n);
 function calc(){
  const f=num('franchisees'),d=f*num('dsas'),base=d*num('baseCustomers'),l1=base*num('ref1'),l2=l1*num('ref2'),total=base+l1+l2,loan=num('loan'),volume=total*loan;
  const tierPeople=[base,l1,l2],tierVolumes=tierPeople.map(n=>n*loan);
@@ -64,7 +64,7 @@ function calc(){
  $('pBase').textContent=money(tierCustomer[0]+tierDsa[0]+tierFr[0]);$('pL1').textContent=money(tierCustomer[1]+tierDsa[1]+tierFr[1]);$('pL2').textContent=money(tierCustomer[2]+tierDsa[2]+tierFr[2]);
  $('grandTotal').textContent='Total network: '+fmt(total)+' potential customers · '+money(volume)+' theoretical disbursement';
 }
-ids.forEach(id=>$(id).addEventListener('input',calc));
+ids.push('customerPct');ids.forEach(id=>$(id).addEventListener('input',calc));
 $('reset').addEventListener('click',()=>{Object.entries({franchisees:1,dsas:10,baseCustomers:10,ref1:7,ref2:7,loan:100000,franchisePct:0,dsaPct:0,refPayout:0,otherCost:0,customerPct:.5}).forEach(([k,v])=>$(k).value=v);calc()});
 calc();
 </script></body></html>
