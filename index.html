@@ -50,16 +50,21 @@ const $=id=>document.getElementById(id),ids=['franchisees','dsas','baseCustomers
 const num=id=>Math.max(0,Number($(id).value)||0),fmt=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(n),money=n=>'₹'+fmt(n);
 function calc(){
  const f=num('franchisees'),d=f*num('dsas'),base=d*num('baseCustomers'),l1=base*num('ref1'),l2=l1*num('ref2'),total=base+l1+l2,loan=num('loan'),volume=total*loan;
- const fp=num('franchisePct')/100,dp=num('dsaPct')/100,rp=num('refPayout');
- const franchisePay=volume*fp,dsaPay=volume*dp,refPay=total*rp,payout=franchisePay+dsaPay+refPay+num('otherCost'),net=volume-payout;
+ const tierPeople=[base,l1,l2],tierVolumes=tierPeople.map(n=>n*loan);
+ const tierCustomer=tierVolumes.map((v,i)=>i===0?0:v*num('customerPct')/100);
+ const tierDsa=tierVolumes.map((v,i)=>v*(dsaRates[i]||0)/100),tierFr=tierVolumes.map((v,i)=>v*(frRates[i]||0)/100);
+ const franchisePay=tierFr.reduce((a,b)=>a+b,0),dsaPay=tierDsa.reduce((a,b)=>a+b,0),refPay=tierCustomer.reduce((a,b)=>a+b,0);
+ const oldPayout=volume*(num('franchisePct')+num('dsaPct'))/100+total*num('refPayout'),payout=franchisePay+dsaPay+refPay+num('otherCost'),net=volume-payout;
  $('customers').textContent=fmt(total);$('disbursement').textContent=money(volume);$('payout').textContent=money(payout);$('net').textContent=money(net);
+ $('customerTotal').textContent=money(refPay);$('dsaTotal').textContent=money(dsaPay);$('frTotal').textContent=money(franchisePay);
+ $('tierPayoutRows').innerHTML=tierPeople.map((n,i)=>'<tr><td>'+['Initial customers','Level 1 referrals','Level 2 referrals'][i]+'</td><td>'+money(tierVolumes[i])+'</td><td>'+money(tierCustomer[i])+'</td><td>'+money(tierDsa[i])+'</td><td>'+money(tierFr[i])+'</td><td class="total">'+money(tierCustomer[i]+tierDsa[i]+tierFr[i])+'</td></tr>').join('');
  $('fCount').textContent=fmt(f);$('baseTotal').textContent=fmt(base);$('perDsa').textContent=fmt(num('baseCustomers'));$('level1').textContent=fmt(l1);$('level2').textContent=fmt(l2);$('r1Label').textContent=fmt(num('ref1'));$('r2Label').textContent=fmt(num('ref2'));
  $('dsaChips').innerHTML=Array.from({length:Math.min(d,20)},(_,i)=>'<span class="chip">DSA '+(i+1)+'</span>').join('')+(d>20?'<span class="chip">+'+fmt(d-20)+' more</span>':'');
- [['tBase',base],['tL1',l1],['tL2',l2],['vBase',base*loan],['vL1',l1*loan],['vL2',l2*loan]].forEach(([id,v])=>$(id).textContent=typeof v==='number'&&id[0]==='v'?money(v):fmt(v));
- $('pBase').textContent=money(base*loan*(fp+dp)+base*rp);$('pL1').textContent=money(l1*loan*(fp+dp)+l1*rp);$('pL2').textContent=money(l2*loan*(fp+dp)+l2*rp);
+ [['tBase',base],['tL1',l1],['tL2',l2],['vBase',base*loan],['vL1',l1*loan],['vL2',l2*loan]].forEach(([id,v])=>$(id).textContent=id[0]==='v'?money(v):fmt(v));
+ $('pBase').textContent=money(tierCustomer[0]+tierDsa[0]+tierFr[0]);$('pL1').textContent=money(tierCustomer[1]+tierDsa[1]+tierFr[1]);$('pL2').textContent=money(tierCustomer[2]+tierDsa[2]+tierFr[2]);
  $('grandTotal').textContent='Total network: '+fmt(total)+' potential customers · '+money(volume)+' theoretical disbursement';
 }
 ids.forEach(id=>$(id).addEventListener('input',calc));
-$('reset').addEventListener('click',()=>{Object.entries({franchisees:1,dsas:10,baseCustomers:10,ref1:7,ref2:7,loan:100000,franchisePct:0,dsaPct:0,refPayout:0,otherCost:0}).forEach(([k,v])=>$(k).value=v);calc()});
+$('reset').addEventListener('click',()=>{Object.entries({franchisees:1,dsas:10,baseCustomers:10,ref1:7,ref2:7,loan:100000,franchisePct:0,dsaPct:0,refPayout:0,otherCost:0,customerPct:.5}).forEach(([k,v])=>$(k).value=v);calc()});
 calc();
 </script></body></html>
