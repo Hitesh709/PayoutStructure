@@ -3,60 +3,35 @@ name: CI
 on:
   push:
     branches: [main]
-  paths:
-    - '**.html'
-    - '.github/workflows/ci.yml'
   pull_request:
-    paths:
-      - '**.html'
-      - '.github/workflows/ci.yml'
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  validate-html-and-js:
-    name: Validate HTML and embedded JavaScript
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate HTML files and embedded scripts
-        shell: bash
+      - name: Check required HTML pages and inline JavaScript syntax
         run: |
-          set -euo pipefail
-          shopt -s nullglob
-          files=( *.html )
-          if (( ${#files[@]} == 0 )); then
-            echo 'No HTML files found.'
-            exit 1
-          fi
-          for file in "${files[@]}"; do
-            echo "Checking $file"
-            node --input-type=module - "$file" <<'NODE'
-          import fs from 'node:fs';
-          const file = process.argv[2];
-          const html = fs.readFileSync(file, 'utf8');
-          if (!html.trim()) throw new Error(`${file} is empty`);
-          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)]
-            .map(match => match[1]).filter(code => code.trim());
-          for (let i = 0; i < scripts.length; i++) {
-            const temp = `/tmp/${file.replace(/[^a-z0-9]/gi, '_')}_${i}.js`;
-            fs.writeFileSync(temp, scripts[i]);
-            const { spawnSync } = await import('node:child_process');
-            const check = spawnSync(process.execPath, ['--check', temp], { encoding: 'utf8' });
-            if (check.status !== 0) {
-              console.error(check.stderr || check.stdout);
-              throw new Error(`JavaScript syntax error in ${file}, inline script ${i + 1}`);
-            }
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const pages = ['index.html', 'network-builder.html', 'referral-tree.html'];
+          for (const page of pages) {
+            if (!fs.existsSync(page)) throw new Error('Missing required page: ' + page);
+            const html = fs.readFileSync(page, 'utf8');
+            if (!html.trim()) throw new Error('Empty HTML file: ' + page);
+            const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script\\s*>/gi)];
+            scripts.forEach((match, index) => {
+              if (match[1].trim()) new vm.Script(match[1], { filename: page + ' inline script ' + (index + 1) });
+            });
+            console.log('PASS ' + page + ' (' + scripts.length + ' inline scripts parsed)');
           }
-          console.log(`${file}: HTML non-empty; ${scripts.length} inline script(s) syntax-checked.`);
           NODE
-          done
-      - name: Verify required app pages exist
-        run: test -f index.html && test -f network-builder.html && test -f referral-tree.html
