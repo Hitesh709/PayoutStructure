@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finance Loan | Flexible Referral Network Builder</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#123456;background:#f2f6fb}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1200px;margin:auto;padding:22px 16px 50px}.hero{background:linear-gradient(120deg,#073b70,#087e9d);color:white;padding:24px;border-radius:18px}.hero h1{margin:0 0 7px}.hero p{margin:0;color:#d8edf9}.bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;background:#087b9d;color:white}.btn.secondary{background:#e3edf7;color:#17436a}.btn.danger{background:#fff0f0;color:#a33131}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.metric{background:white;border:1px solid #dce7f1;border-radius:12px;padding:12px 16px;min-width:150px}.metric small{display:block;color:#6a8198}.metric strong{font-size:23px;color:#07528b}.tree{background:white;border:1px solid #dce7f1;border-radius:16px;padding:18px;overflow:auto}.node{margin:9px 0;min-width:250px}.nodehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f6faff;border:1px solid #c9dceb;border-left:5px solid #1685aa;border-radius:11px;padding:11px 12px}.node.company>.nodehead{background:#073d70;color:white;border-color:#073d70}.node.franchisee>.nodehead{border-left-color:#8b62d9;background:#f5f0ff}.node.dsa>.nodehead{border-left-color:#e78c20;background:#fff7eb}.node.customer>.nodehead{border-left-color:#2b9d62;background:#effbf3}.name{font-weight:800}.type{font-size:12px;opacity:.75}.children{margin-left:24px;padding-left:15px;border-left:2px solid #d7e5f0}.small{font-size:12px;color:#6a8198}.nodehead input{padding:7px;border:1px solid #ccd9e5;border-radius:7px;max-width:220px}.nodehead button{padding:7px 10px;border:0;border-radius:7px;cursor:pointer;font-weight:700}.add{background:#087b9d;color:white}.rename{background:#e3edf7;color:#17436a}.remove{background:#fff0f0;color:#a33131}.empty{padding:20px;text-align:center;color:#6a8198}.foot{font-size:13px;color:#6a8198;margin-top:15px}.modal{background:white;border:1px solid #dce7f1;border-radius:12px;padding:15px;margin:14px 0;display:flex;gap:10px;flex-wrap:wrap}.modal input{padding:10px;border:1px solid #cbd9e5;border-radius:8px;flex:1;min-width:180px}@media(max-width:600px){.nodehead{align-items:flex-start}.children{margin-left:9px;padding-left:9px}}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><h1>Referral Network Builder</h1><p>Build your own flexible chain-marketing style hierarchy—no fixed franchisee, DSA, or customer counts.</p></header>
+<div class="bar"><button class="btn" id="addFranchisee">＋ Add Franchisee</button><button class="btn secondary" id="export">Export Network JSON</button><button class="btn secondary" id="importBtn">Import Network JSON</button><button class="btn secondary" id="reset">Reset Network</button><a class="btn secondary" href="index.html" style="text-decoration:none">Payout Calculator</a></div>
+<div class="summary"><div class="metric"><small>Franchisees</small><strong id="fCount">0</strong></div><div class="metric"><small>DSAs</small><strong id="dCount">0</strong></div><div class="metric"><small>Customers</small><strong id="cCount">0</strong></div><div class="metric"><small>Total members</small><strong id="total">1</strong></div></div>
+<div class="modal" id="importArea" hidden><input type="file" id="file" accept=".json,application/json"><button class="btn" id="loadFile">Load JSON</button><button class="btn secondary" id="cancelImport">Cancel</button></div>
+<section class="tree"><div id="tree"></div></section>
+<p class="foot">Company is the root. Add Franchisees under Company, DSAs under each Franchisee, Customers under each DSA, and further Customers under any Customer. All levels can grow without preset numeric limits. Network is saved in this browser automatically; export JSON to keep a backup or move it to another device.</p>
+</main>
+<script>
+const KEY='finance-referral-network-v2';
+const make=(type,name)=>({id:crypto.randomUUID(),type,name,children:[]});
+let root=make('company','Finance Loan Company');
+try{const saved=localStorage.getItem(KEY);if(saved){const data=JSON.parse(saved);if(data&&data.type==='company'&&Array.isArray(data.children))root=data}}catch(e){}
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(root));render()}
+function find(id,node=root){if(node.id===id)return node;for(const child of node.children){const got=find(id,child);if(got)return got}return null}
+function parentOf(id,node=root){for(const child of node.children){if(child.id===id)return node;const got=parentOf(id,child);if(got)return got}return null}
+function childType(type){return type==='company'?'franchisee':type==='franchisee'?'dsa':'customer'}
+function label(type){return ({company:'Company',franchisee:'Franchisee',dsa:'DSA',customer:'Customer'})[type]}
+function add(id){const node=find(id);if(!node)return;const type=childType(node.type),name=prompt('Enter '+label(type)+' name:');if(name&&name.trim()){node.children.push(make(type,name.trim()));persist()}}
+function rename(id){const node=find(id),name=prompt('Update name:',node?.name||'');if(node&&name&&name.trim()){node.name=name.trim();persist()}}
+function remove(id){const node=find(id);if(!node)return;if(!confirm('Delete '+node.name+' and its entire downline?'))return;const p=parentOf(id);if(p){p.children=p.children.filter(x=>x.id!==id);persist()}}
+function renderNode(node){const box=document.createElement('div');box.className='node '+node.type;const head=document.createElement('div');head.className='nodehead';const nm=document.createElement('span');nm.className='name';nm.textContent=node.name;const type=document.createElement('span');type.className='type';type.textContent=label(node.type);head.append(nm,type);
+if(node.type!=='customer'||true){const addBtn=document.createElement('button');addBtn.className='add';addBtn.textContent='＋ Add '+label(childType(node.type));addBtn.onclick=()=>add(node.id);head.append(addBtn)}
+const edit=document.createElement('button');edit.className='rename';edit.textContent='Rename';edit.onclick=()=>rename(node.id);head.append(edit);
+if(node.type!=='company'){const del=document.createElement('button');del.className='remove';del.textContent='Delete';del.onclick=()=>remove(node.id);head.append(del)}
+box.append(head);if(node.children.length){const kids=document.createElement('div');kids.className='children';node.children.forEach(ch=>kids.append(renderNode(ch)));box.append(kids)}return box}
+function render(){const tree=$('tree');tree.replaceChildren(renderNode(root));let f=0,d=0,c=0,total=0;function walk(n){total++;if(n.type==='franchisee')f++;if(n.type==='dsa')d++;if(n.type==='customer')c++;n.children.forEach(walk)}walk(root);$('fCount').textContent=f;$('dCount').textContent=d;$('cCount').textContent=c;$('total').textContent=total}
+$('addFranchisee').onclick=()=>add(root.id);$('reset').onclick=()=>{if(confirm('Reset the whole network and remove all added members?')){root=make('company','Finance Loan Company');persist()}};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(root,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='finance-referral-network.json';a.click();URL.revokeObjectURL(url)};
+$('importBtn').onclick=()=>$('importArea').hidden=false;$('cancelImport').onclick=()=>$('importArea').hidden=true;
+$('loadFile').onclick=async()=>{const file=$('file').files[0];if(!file)return alert('Choose a JSON file first.');try{const data=JSON.parse(await file.text());if(data.type!=='company'||!Array.isArray(data.children))throw Error('Invalid network JSON');root=data;persist();$('importArea').hidden=true}catch(e){alert('Could not load: '+e.message)}};
+render();
+</script></body></html>
