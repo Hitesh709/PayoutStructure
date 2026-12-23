@@ -47,7 +47,8 @@
 </main>
 <script>
 const $=id=>document.getElementById(id),ids=['franchisees','dsas','baseCustomers','ref1','ref2','loan','franchisePct','dsaPct','refPayout','otherCost'];
-const dsaRates=[1.25,1,.75,.5,.25],frRates=[1.25,1,.75,.5,.25];function renderRateInputs(){[['dsaRates',dsaRates,'DSA'],['frRates',frRates,'Franchisee']].forEach(([host,rates,name])=>{const el=$(host);el.innerHTML='';rates.forEach((rate,i)=>{const l=document.createElement('label');l.textContent=name+' · Referral depth '+(i+1)+' (%)';const inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='.01';inp.value=rate;inp.addEventListener('input',()=>{rates[i]=Math.max(0,Number(inp.value)||0);calc()});l.append(inp);el.append(l)})});}\nconst num=id=>Math.max(0,Number($(id).value)||0),fmt=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(n),money=n=>'₹'+fmt(n);
+const dsaRates=[1.25,1,.75,.5,.25],frRates=[1.25,1,.75,.5,.25];function renderRateInputs(){[['dsaRates',dsaRates,'DSA'],['frRates',frRates,'Franchisee']].forEach(([host,rates,name])=>{const el=$(host);el.innerHTML='';rates.forEach((rate,i)=>{const l=document.createElement('label');l.textContent=name+' · Referral depth '+(i+1)+' (%)';const inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='.01';inp.value=rate;inp.addEventListener('input',()=>{rates[i]=Math.max(0,Number(inp.value)||0);calc()});l.append(inp);el.append(l)})});}
+const num=id=>Math.max(0,Number($(id).value)||0),fmt=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(n),money=n=>'₹'+fmt(n);
 function calc(){
  const f=num('franchisees'),d=f*num('dsas'),base=d*num('baseCustomers'),l1=base*num('ref1'),l2=l1*num('ref2'),total=base+l1+l2,loan=num('loan'),volume=total*loan;
  const tierPeople=[base,l1,l2],tierVolumes=tierPeople.map(n=>n*loan);
