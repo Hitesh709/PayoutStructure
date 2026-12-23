@@ -1,7 +1,9 @@
 'use client';
 import { useState, useEffect } from 'react';
 const seed=[{id:'c0',name:'PayoutStructure Company',code:'COMPANY',role:'company',parent:null,volume:0,payout:0}];
-const STORAGE_KEY='payoutstructure-demo-people-v1';\nconst PAYOUT_KEY='payoutstructure-demo-payouts-v1';\nconst RATE_KEY='payoutstructure-demo-rates-v1';
+const STORAGE_KEY='payoutstructure-demo-people-v1';
+const PAYOUT_KEY='payoutstructure-demo-payouts-v1';
+const RATE_KEY='payoutstructure-demo-rates-v1';
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const addable={company:['franchisee'],franchisee:['dsa','customer'],dsa:['customer'],customer:['customer']};
 const label={franchisee:'Franchisee',dsa:'DSA',customer:'Customer'};
