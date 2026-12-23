@@ -15,13 +15,29 @@
 <p class="foot" id="storageNotice">Important: Network data is stored in this browser and Vercel deployment origin. Export JSON regularly to keep a backup. If this page suddenly shows 0 members, do not press Reset; try Find Saved Network or import your JSON backup.</p><p class="foot">Company is the root. Add Franchisees under Company, DSAs under each Franchisee, Customers under each DSA, and further Customers under any Customer. All levels can grow without preset numeric limits. Network is saved in this browser automatically; export JSON to keep a backup or move it to another device.</p>
 </main>
 <script>
-const KEY='finance-referral-network-v2';
+const KEY='finance-referral-network-v2',LOANS_KEY='finance-loan-records-v1',DASH_PEOPLE_KEY='payoutstructure-demo-people-v1',DASH_RATES_KEY='payoutstructure-demo-rates-v1',DASH_RULES_KEY='finance-payout-rules-v1';
 const LEGACY_KEYS=['finance-referral-network-v1','finance-loan-referral-network','referral-network-builder-v1'];
-const DEFAULT_RATES={dsa:[1.25,1,.75,.5,.25],franchisee:[1.25,1,.75,.5,.25]};
-let payoutRates=DEFAULT_RATES;try{const savedRates=JSON.parse(localStorage.getItem('finance-referral-rates-v1')||'null');if(savedRates&&Array.isArray(savedRates.dsa)&&Array.isArray(savedRates.franchisee)){payoutRates={dsa:DEFAULT_RATES.dsa.map((v,i)=>Math.max(0,Number(savedRates.dsa[i])||0)),franchisee:DEFAULT_RATES.franchisee.map((v,i)=>Math.max(0,Number(savedRates.franchisee[i])||0))}}}catch(e){}
+const DEFAULT_RATES={customer:.5,dsa:[1.25,1,.75,.5,.25],franchisee:[1.25,1,.75,.5,.25]};
+let dashboardPeople=null,dashboardLoans=[],dashboardSynced=false,payoutRates=DEFAULT_RATES;
+const readStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
+try{
+ const people=readStore(DASH_PEOPLE_KEY,null);
+ if(Array.isArray(people)&&people.some(p=>p.id==='c0'&&p.role==='company')){
+  dashboardPeople=people;dashboardSynced=true;
+  const byId=new Map(people.map(p=>[String(p.id),{id:String(p.id),type:p.role==='company'?'company':p.role==='franchisee'?'franchisee':p.role==='dsa'?'dsa':'customer',name:String(p.name||'Unnamed'),loan:Math.max(0,Number(p.volume)||0),children:[]}]));
+  byId.forEach(n=>{const person=people.find(p=>String(p.id)===n.id);if(person&&person.parent&&byId.has(String(person.parent)))byId.get(String(person.parent)).children.push(n)});
+  root=byId.get('c0')||{id:'c0',type:'company',name:'Company',loan:0,children:[]};
+  const rate=readStore(DASH_RATES_KEY,null);if(rate&&Array.isArray(rate.dsa)&&Array.isArray(rate.franchisee))payoutRates={customer:Math.max(0,Number(rate.customer)||0),dsa:rate.dsa.map(v=>Math.max(0,Number(v)||0)),franchisee:rate.franchisee.map(v=>Math.max(0,Number(v)||0))};
+ }else{
+  const saved=readStore(KEY,null)||LEGACY_KEYS.map(k=>readStore(k,null)).find(Boolean);
+  if(saved&&saved.type==='company'&&Array.isArray(saved.children))root=normalizeNode(saved);
+  const rules=readStore(DASH_RULES_KEY,null),rates=readStore('finance-referral-rates-v1',null);
+  if(rules)payoutRates={customer:Math.max(0,Number(rules.customer)||0),dsa:rules.dsa||DEFAULT_RATES.dsa,franchisee:rules.franchisee||DEFAULT_RATES.franchisee};
+  else if(rates)payoutRates={...payoutRates,...rates};
+ }
+ dashboardLoans=readStore(LOANS_KEY,[]);
+}catch(e){console.warn('Dashboard data could not be read; calculator will show saved network only.',e)}
 const make=(type,name)=>({id:crypto.randomUUID(),type,name,children:[]});
-let root=make('company','Finance Loan Company');
-try{let saved=localStorage.getItem(KEY);if(!saved){for(const oldKey of LEGACY_KEYS){const old=localStorage.getItem(oldKey);if(old){saved=old;break}}}if(saved){const data=JSON.parse(saved);if(data&&data.type==='company'&&Array.isArray(data.children))root=normalizeNode(data)}}catch(e){console.warn('Saved network could not be parsed; kept safe empty root.',e)}
 const $=id=>document.getElementById(id);
 function normalizeNode(n){return {id:String(n.id||crypto.randomUUID()),type:['company','franchisee','dsa','customer'].includes(n.type)?n.type:'customer',name:String(n.name||'Unnamed'),loan:Math.max(0,Number(n.loan)||0),children:Array.isArray(n.children)?n.children.filter(Boolean).map(normalizeNode):[]}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(root));render();refreshExplorerSelectors()}
